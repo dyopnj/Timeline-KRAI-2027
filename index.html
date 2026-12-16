@@ -608,14 +608,21 @@
     }
     sortAndSaveDeadlines();
 
-    let pickedMemberId = 'adam';
+    const DEADLINE_PIC_OPTIONS = [
+      { id: 'semua', name: 'Semua', initials: 'ALL', team: 'ALL', color: '#7C3AED', soft: '#ECE2FF', text: '#4C1D95' },
+      ...MEMBERS
+    ];
+
+    let pickedMemberId = 'semua';
 
     function openAddDeadlineModal(dateStr, defaultTeamId = null) {
       document.getElementById('dl-date-input').value = dateStr || calSelected;
       document.getElementById('dl-task-input').value = '';
       document.getElementById('dl-pct-input').value = 0;
       document.getElementById('dl-pct-val').textContent = '0%';
-      if (defaultTeamId) {
+      if (defaultTeamId === 'ALL') {
+        pickedMemberId = 'semua';
+      } else if (defaultTeamId) {
         const found = MEMBERS.find(m => m.team === defaultTeamId);
         if (found) pickedMemberId = found.id;
       }
@@ -634,7 +641,7 @@
     }
 
     function renderMemberPicker() {
-      document.getElementById('dl-member-picker').innerHTML = MEMBERS.map(m => {
+      document.getElementById('dl-member-picker').innerHTML = DEADLINE_PIC_OPTIONS.map(m => {
         const isAct = pickedMemberId === m.id;
         return `
           <button type="button" onclick="pickDeadlineMember('${m.id}')"
@@ -651,7 +658,7 @@
       const dateVal = document.getElementById('dl-date-input').value;
       const taskVal = document.getElementById('dl-task-input').value.trim();
       const pctVal = Number(document.getElementById('dl-pct-input').value || 0);
-      const m = MEMBERS.find(x => x.id === pickedMemberId) || MEMBERS[0];
+      const m = DEADLINE_PIC_OPTIONS.find(x => x.id === pickedMemberId) || DEADLINE_PIC_OPTIONS[0];
       if (!dateVal || !taskVal) return;
 
       const newId = 'dl_' + Date.now();
