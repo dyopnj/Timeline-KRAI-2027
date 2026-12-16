@@ -447,8 +447,9 @@
   </div>
 
   <!-- Footer Copyright / Edit Info -->
-  <footer class="w-full max-w-[1220px] mt-2.5 text-center text-xs text-neutral-600 shrink-0">
-    Kalo mau edit web ini, pull aja <a href="https://github.com/dyopnj/Timeline-KRAI-2027" target="_blank" rel="noopener noreferrer" class="underline text-blue-600 hover:text-blue-700 font-medium">github</a> nya
+  <footer class="w-full max-w-[1220px] mt-2.5 text-center text-xs text-neutral-600 shrink-0 flex flex-wrap items-center justify-center gap-2">
+    <span>Kalo mau edit web ini, pull aja <a href="https://github.com/dyopnj/Timeline-KRAI-2027" target="_blank" rel="noopener noreferrer" class="underline text-blue-600 hover:text-blue-700 font-medium">github</a> nya</span>
+    <span id="sync-status" class="hidden px-2 py-0.5 rounded-full bg-white/80 border border-neutral-200 text-[11px] font-mono text-neutral-500"></span>
   </footer>
 
   <script>
@@ -476,8 +477,62 @@
       const savedP = JSON.parse(localStorage.getItem(PHASES_STORAGE_KEY) || 'null');
       if (Array.isArray(savedP) && savedP.length) PHASES = savedP;
     } catch (_) {}
+    function setSyncStatus(text, isError = false) {
+      const el = document.getElementById('sync-status');
+      if (!el) return;
+      el.textContent = text;
+      el.classList.remove('hidden');
+      el.style.color = isError ? '#dc2626' : '#16a34a';
+    }
+
+    async function syncCloudState() {
+      if (!location.protocol.startsWith('http')) return;
+      setSyncStatus('Menyimpan...');
+      try {
+        const res = await fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phases: PHASES, deadlines: DEADLINES })
+        });
+        if (res.ok) setSyncStatus('Tersinkron ✓');
+        else setSyncStatus('Gagal sync', true);
+      } catch (_) {
+        setSyncStatus('Offline (lokal)', true);
+      }
+    }
+
+    async function loadCloudState() {
+      if (!location.protocol.startsWith('http')) return;
+      try {
+        const res = await fetch('/api/state', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        let changed = false;
+        if (Array.isArray(data.phases) && data.phases.length) {
+          PHASES = data.phases;
+          try { localStorage.setItem(PHASES_STORAGE_KEY, JSON.stringify(PHASES)); } catch (_) {}
+          changed = true;
+        }
+        if (Array.isArray(data.deadlines)) {
+          DEADLINES = data.deadlines;
+          DEADLINES.sort((a, b) => a.date.localeCompare(b.date));
+          try { localStorage.setItem(DL_STORAGE_KEY, JSON.stringify(DEADLINES)); } catch (_) {}
+          changed = true;
+        }
+        if (changed) {
+          renderMini();
+          renderDeadlines();
+          renderCalendar();
+          if (!document.getElementById('card1-expanded').classList.contains('hidden')) renderExpanded();
+          if (!document.getElementById('card2-expanded').classList.contains('hidden')) renderWeeklyMatrix();
+        }
+        setSyncStatus('Tersinkron ✓');
+      } catch (_) {}
+    }
+
     function savePhases() {
       try { localStorage.setItem(PHASES_STORAGE_KEY, JSON.stringify(PHASES)); } catch (_) {}
+      syncCloudState();
     }
 
     let miniMode = 'all';
@@ -855,11 +910,12 @@
       const saved = JSON.parse(localStorage.getItem(DL_STORAGE_KEY) || 'null');
       if (Array.isArray(saved) && saved.length) DEADLINES = saved;
     } catch (_) {}
-    function sortAndSaveDeadlines() {
+    function sortAndSaveDeadlines(shouldSync = true) {
       DEADLINES.sort((a, b) => a.date.localeCompare(b.date));
       try { localStorage.setItem(DL_STORAGE_KEY, JSON.stringify(DEADLINES)); } catch (_) {}
+      if (shouldSync) syncCloudState();
     }
-    sortAndSaveDeadlines();
+    sortAndSaveDeadlines(false);
 
     const DEADLINE_PIC_OPTIONS = [
       { id: 'semua', name: 'Semua', initials: 'ALL', team: 'ALL', color: '#7C3AED', soft: '#ECE2FF', text: '#4C1D95' },
@@ -1236,6 +1292,7 @@
     }
 
     renderCalendar();
+    loadCloudState();
   </script>
 </body>
 </html>
