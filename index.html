@@ -525,8 +525,13 @@
           renderCalendar();
           if (!document.getElementById('card1-expanded').classList.contains('hidden')) renderExpanded();
           if (!document.getElementById('card2-expanded').classList.contains('hidden')) renderWeeklyMatrix();
+          setSyncStatus('Tersinkron ✓');
+        } else if (PHASES.length > 1 || PHASES.some(p => p.tasks.length > 0) || DEADLINES.length > 0) {
+          // Cloud KV masih kosong, otomatis upload data lokal yang sudah pernah diinput
+          await syncCloudState();
+        } else {
+          setSyncStatus('Tersinkron ✓');
         }
-        setSyncStatus('Tersinkron ✓');
       } catch (_) {}
     }
 
