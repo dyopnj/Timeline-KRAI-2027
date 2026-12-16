@@ -249,12 +249,20 @@
           <div id="ins-content" class="flex-1 flex items-center justify-center text-center text-xs text-neutral-400">
             Klik salah satu paket di sebelah kiri untuk melihat detail
           </div>
-          <div class="text-xs text-neutral-400 flex items-center justify-between pt-2 border-t border-neutral-200/80">
+          <div class="text-xs text-neutral-400 flex items-center justify-between pt-2 border-t border-neutral-200/80 pr-12">
             <span>Klik paket di kiri untuk inspect</span>
-            <span class="font-mono">ESC untuk tutup</span>
+            <span class="font-mono">ESC</span>
           </div>
         </div>
       </div>
+
+      <!-- Tombol Edit Roadmap (Logo Pensil — Pojok Kanan Bawah) -->
+      <button onclick="openRoadmapEditor()" title="Edit Roadmap (Tambah/Ubah Task & Fase)"
+              class="absolute bottom-5 right-5 w-11 h-11 rounded-full bg-[#FF6B1A] hover:bg-[#ea580c] text-white shadow-lg hover:scale-105 transition-all flex items-center justify-center z-30">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487a2.1 2.1 0 1 1 2.97 2.97L7.5 19.79 3 21l1.21-4.5L16.862 4.487Z"/>
+        </svg>
+      </button>
     </div>
 
     <!-- =========================================================
@@ -343,6 +351,103 @@
       </form>
     </div>
 
+    <!-- =========================================================
+         MODAL EDIT ROADMAP (TASK & FASE — TOMBOL PENSIL)
+         ========================================================= -->
+    <div id="edit-roadmap-modal" onclick="if(event.target===this) closeRoadmapEditor()" class="hidden fixed inset-0 z-40 bg-neutral-950/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+      <div class="w-full max-w-lg max-h-[88vh] overflow-y-auto bento-card p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-lg font-semibold text-neutral-900">Edit Roadmap</h3>
+          <div class="flex items-center gap-2">
+            <div class="inline-flex p-1 rounded-full bg-[#F3F3F5] border border-neutral-200 text-xs">
+              <button type="button" id="rm-tab-task" onclick="switchRmTab('task')" class="px-3 py-1 rounded-full font-semibold bg-neutral-900 text-white">Task</button>
+              <button type="button" id="rm-tab-phase" onclick="switchRmTab('phase')" class="px-3 py-1 rounded-full font-medium text-neutral-600">Fase</button>
+            </div>
+            <button type="button" onclick="closeRoadmapEditor()" class="w-7 h-7 rounded-full bg-[#F3F3F5] hover:bg-neutral-200 text-neutral-700 text-xs font-bold flex items-center justify-center">✕</button>
+          </div>
+        </div>
+
+        <!-- TAB 1: TAMBAH / EDIT TASK -->
+        <form id="rm-form-task" onsubmit="submitRoadmapTask(event)" class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="space-y-1">
+              <label class="font-semibold text-neutral-700">Fase</label>
+              <select id="rm-task-phase" class="w-full px-3 py-2 rounded-xl bg-[#F7F7F8] border border-neutral-200 text-neutral-900 focus:outline-none focus:border-[#FF6B1A]"></select>
+            </div>
+            <div class="space-y-1">
+              <label class="font-semibold text-neutral-700">Kode WBS</label>
+              <input id="rm-task-wbs" type="text" required placeholder="Contoh: 0.1" class="w-full px-3 py-2 rounded-xl bg-[#F7F7F8] border border-neutral-200 text-neutral-900 font-mono focus:outline-none focus:border-[#FF6B1A]" />
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label class="font-semibold text-neutral-700">Judul Task</label>
+            <input id="rm-task-title" type="text" required placeholder="Contoh: Belajar ROS 2 & Komunikasi Serial" class="w-full px-3 py-2 rounded-xl bg-[#F7F7F8] border border-neutral-200 text-neutral-900 focus:outline-none focus:border-[#FF6B1A]" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label class="font-semibold text-neutral-700">PIC Tim</label>
+            <div id="rm-pic-picker" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="space-y-1">
+              <label class="font-semibold text-neutral-700">Mulai</label>
+              <input id="rm-task-start" type="date" required class="w-full px-3 py-2 rounded-xl bg-[#F7F7F8] border border-neutral-200 text-neutral-900 font-mono focus:outline-none focus:border-[#FF6B1A]" />
+            </div>
+            <div class="space-y-1">
+              <label class="font-semibold text-neutral-700">Selesai</label>
+              <input id="rm-task-end" type="date" required class="w-full px-3 py-2 rounded-xl bg-[#F7F7F8] border border-neutral-200 text-neutral-900 font-mono focus:outline-none focus:border-[#FF6B1A]" />
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label class="font-semibold text-neutral-700">Materi yang Dipelajari (1 poin per baris)</label>
+            <textarea id="rm-task-learn" rows="2" placeholder="ROS 2 node & topic&#10;Serial/CAN ke MCU" class="w-full px-3 py-2 rounded-xl bg-[#F7F7F8] border border-neutral-200 text-neutral-900 focus:outline-none focus:border-[#FF6B1A]"></textarea>
+          </div>
+
+          <div class="space-y-1">
+            <label class="font-semibold text-neutral-700">Jobdesk &amp; Kriteria Lulus</label>
+            <input id="rm-task-done" type="text" placeholder="Contoh: Komunikasi 2 arah jalan di bench" class="w-full px-3 py-2 rounded-xl bg-[#F7F7F8] border border-neutral-200 text-neutral-900 focus:outline-none focus:border-[#FF6B1A]" />
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-neutral-200">
+            <button id="rm-delete-task-btn" type="button" onclick="deleteSelectedRoadmapTask()" class="hidden h-9 px-3.5 rounded-full bg-red-50 hover:bg-red-600 text-red-600 hover:text-white text-xs font-semibold transition-colors">Hapus Task</button>
+            <div class="flex items-center gap-2 ml-auto">
+              <button type="button" onclick="closeRoadmapEditor()" class="h-9 px-4 rounded-full bg-[#F3F3F5] hover:bg-neutral-200 text-neutral-700 text-xs font-semibold">Batal</button>
+              <button type="submit" id="rm-save-task-btn" class="h-9 px-5 rounded-full bg-[#FF6B1A] hover:bg-[#ea580c] text-white text-xs font-semibold shadow-sm">Tambah Task</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- TAB 2: TAMBAH FASE BARU -->
+        <form id="rm-form-phase" onsubmit="submitRoadmapPhase(event)" class="hidden space-y-3 text-xs">
+          <div class="space-y-1">
+            <label class="font-semibold text-neutral-700">Nama Fase Baru</label>
+            <input id="rm-phase-name" type="text" required placeholder="Contoh: Fase 1 - Bangun Sistem" class="w-full px-3 py-2 rounded-xl bg-[#F7F7F8] border border-neutral-200 text-neutral-900 focus:outline-none focus:border-[#FF6B1A]" />
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="space-y-1">
+              <label class="font-semibold text-neutral-700">Gate</label>
+              <input id="rm-phase-gates" type="text" required placeholder="M2 – M3" class="w-full px-3 py-2 rounded-xl bg-[#F7F7F8] border border-neutral-200 text-neutral-900 font-mono focus:outline-none focus:border-[#FF6B1A]" />
+            </div>
+            <div class="space-y-1">
+              <label class="font-semibold text-neutral-700">Mulai</label>
+              <input id="rm-phase-start" type="date" required value="2027-02-01" class="w-full px-3 py-2 rounded-xl bg-[#F7F7F8] border border-neutral-200 text-neutral-900 font-mono focus:outline-none focus:border-[#FF6B1A]" />
+            </div>
+            <div class="space-y-1">
+              <label class="font-semibold text-neutral-700">Selesai</label>
+              <input id="rm-phase-end" type="date" required value="2027-04-30" class="w-full px-3 py-2 rounded-xl bg-[#F7F7F8] border border-neutral-200 text-neutral-900 font-mono focus:outline-none focus:border-[#FF6B1A]" />
+            </div>
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-neutral-200">
+            <button type="button" onclick="closeRoadmapEditor()" class="h-9 px-4 rounded-full bg-[#F3F3F5] hover:bg-neutral-200 text-neutral-700 text-xs font-semibold">Batal</button>
+            <button type="submit" class="h-9 px-5 rounded-full bg-[#FF6B1A] hover:bg-[#ea580c] text-white text-xs font-semibold shadow-sm">Tambah Fase</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
   </div>
 
   <!-- Footer Copyright / Edit Info -->
@@ -356,7 +461,8 @@
     const TOTAL = (END - START) / 86400000;
     const MONTHS = ['Des', 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu'];
 
-    const PHASES = [
+    const PHASES_STORAGE_KEY = 'krai2027_phases_v1';
+    const DEFAULT_PHASES = [
       {
         id: 'f0',
         name: 'Fase 0 - Belajar',
@@ -369,6 +475,14 @@
         tasks: []
       }
     ];
+    let PHASES = JSON.parse(JSON.stringify(DEFAULT_PHASES));
+    try {
+      const savedP = JSON.parse(localStorage.getItem(PHASES_STORAGE_KEY) || 'null');
+      if (Array.isArray(savedP) && savedP.length) PHASES = savedP;
+    } catch (_) {}
+    function savePhases() {
+      try { localStorage.setItem(PHASES_STORAGE_KEY, JSON.stringify(PHASES)); } catch (_) {}
+    }
 
     let miniMode = 'all';
     let expandedPhaseId = null; // null = all phases
@@ -447,6 +561,8 @@
 
     function renderMini() {
       document.getElementById('mini-months').innerHTML = MONTHS.map(m => `<span>${m}</span>`).join('');
+      const badge = document.getElementById('phase-count-badge');
+      if (badge) badge.textContent = `${PHASES.length} Fase`;
       const list = PHASES.filter(p => miniMode === 'all' || p.crit);
       const activeTeam = getActiveTeam();
       document.getElementById('mini-phase-rows').innerHTML = list.map(p => {
@@ -590,7 +706,148 @@
       `;
     }
 
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeAddDeadlineModal(); closeExpanded(); closeCalExpanded(); closeDeadlineExpanded(); } });
+    // ================= EDIT ROADMAP (TOMBOL PENSIL) =================
+    const RM_PIC_OPTIONS = [
+      { code: 'SEMUA', label: 'Semua', bg: '#ECE2FF', color: '#7C3AED', text: '#4C1D95' },
+      { code: 'CTRL',  label: 'CTRL (Biru)', bg: '#DCEBFF', color: '#2563EB', text: '#1E3A8A' },
+      { code: 'CV',    label: 'CV (Hijau)', bg: '#D9FBE2', color: '#16A34A', text: '#14532D' },
+      { code: 'SIM',   label: 'SIM (Kuning)', bg: '#FEF9C3', color: '#D97706', text: '#713F12' },
+    ];
+    let rmPickedPic = 'SEMUA';
+    let rmEditingRef = null; // { phaseId, taskIdx } or null
+
+    function switchRmTab(tab) {
+      const fTask = document.getElementById('rm-form-task');
+      const fPhase = document.getElementById('rm-form-phase');
+      const tTask = document.getElementById('rm-tab-task');
+      const tPhase = document.getElementById('rm-tab-phase');
+      if (tab === 'task') {
+        fTask.classList.remove('hidden'); fPhase.classList.add('hidden');
+        tTask.className = 'px-3 py-1 rounded-full font-semibold bg-neutral-900 text-white';
+        tPhase.className = 'px-3 py-1 rounded-full font-medium text-neutral-600';
+      } else {
+        fPhase.classList.remove('hidden'); fTask.classList.add('hidden');
+        tPhase.className = 'px-3 py-1 rounded-full font-semibold bg-neutral-900 text-white';
+        tTask.className = 'px-3 py-1 rounded-full font-medium text-neutral-600';
+      }
+    }
+
+    function renderRmPicPicker() {
+      document.getElementById('rm-pic-picker').innerHTML = RM_PIC_OPTIONS.map(o => {
+        const isAct = rmPickedPic === o.code;
+        return `
+          <button type="button" onclick="rmPickedPic='${o.code}'; renderRmPicPicker();"
+                  class="px-2.5 py-1 rounded-full text-xs border transition-all cursor-pointer ${isAct ? 'ring-2 ring-offset-1 font-bold' : 'font-semibold opacity-75 hover:opacity-100'}"
+                  style="background:${o.bg}; border-color:${isAct ? o.color : o.color + '40'}; color:${o.text}; ${isAct ? `--tw-ring-color:${o.color}` : ''}">
+            ${o.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function openRoadmapEditor() {
+      const phaseSel = document.getElementById('rm-task-phase');
+      phaseSel.innerHTML = PHASES.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+
+      rmEditingRef = null;
+      if (inspectedTask) {
+        for (const p of PHASES) {
+          const idx = p.tasks.indexOf(inspectedTask);
+          if (idx !== -1) { rmEditingRef = { phaseId: p.id, taskIdx: idx }; break; }
+        }
+      }
+
+      const delBtn = document.getElementById('rm-delete-task-btn');
+      const saveBtn = document.getElementById('rm-save-task-btn');
+
+      if (rmEditingRef) {
+        const t = inspectedTask;
+        phaseSel.value = rmEditingRef.phaseId;
+        document.getElementById('rm-task-wbs').value = t.wbs;
+        document.getElementById('rm-task-title').value = t.title;
+        document.getElementById('rm-task-start').value = t.start;
+        document.getElementById('rm-task-end').value = t.end;
+        document.getElementById('rm-task-learn').value = (t.learn || []).join('\n');
+        document.getElementById('rm-task-done').value = t.done || '';
+        rmPickedPic = RM_PIC_OPTIONS.some(o => o.code === t.pic) ? t.pic : 'SEMUA';
+        delBtn.classList.remove('hidden');
+        saveBtn.textContent = 'Simpan Perubahan';
+      } else {
+        phaseSel.value = expandedPhaseId || PHASES[0].id;
+        const pObj = PHASES.find(p => p.id === phaseSel.value) || PHASES[0];
+        document.getElementById('rm-task-wbs').value = `${PHASES.indexOf(pObj)}.${pObj.tasks.length + 1}`;
+        document.getElementById('rm-task-title').value = '';
+        document.getElementById('rm-task-start').value = pObj.start;
+        document.getElementById('rm-task-end').value = pObj.end;
+        document.getElementById('rm-task-learn').value = '';
+        document.getElementById('rm-task-done').value = '';
+        rmPickedPic = 'SEMUA';
+        delBtn.classList.add('hidden');
+        saveBtn.textContent = 'Tambah Task';
+      }
+
+      switchRmTab('task');
+      renderRmPicPicker();
+      document.getElementById('edit-roadmap-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('rm-task-title').focus(), 40);
+    }
+
+    function closeRoadmapEditor() {
+      document.getElementById('edit-roadmap-modal').classList.add('hidden');
+    }
+
+    function submitRoadmapTask(e) {
+      e.preventDefault();
+      const targetPhaseId = document.getElementById('rm-task-phase').value;
+      const wbs = document.getElementById('rm-task-wbs').value.trim();
+      const title = document.getElementById('rm-task-title').value.trim();
+      const start = document.getElementById('rm-task-start').value;
+      const end = document.getElementById('rm-task-end').value;
+      const learn = document.getElementById('rm-task-learn').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const done = document.getElementById('rm-task-done').value.trim() || '-';
+
+      const newTask = { wbs, pic: rmPickedPic, title, start, end, learn: learn.length ? learn : ['-'], done };
+
+      if (rmEditingRef) {
+        const oldP = PHASES.find(p => p.id === rmEditingRef.phaseId);
+        if (oldP) oldP.tasks.splice(rmEditingRef.taskIdx, 1);
+      }
+      const targetP = PHASES.find(p => p.id === targetPhaseId) || PHASES[0];
+      targetP.tasks.push(newTask);
+      inspectedTask = newTask;
+      savePhases();
+      closeRoadmapEditor();
+      renderMini();
+      renderExpanded();
+    }
+
+    function deleteSelectedRoadmapTask() {
+      if (!rmEditingRef) return;
+      const p = PHASES.find(x => x.id === rmEditingRef.phaseId);
+      if (p) p.tasks.splice(rmEditingRef.taskIdx, 1);
+      inspectedTask = null;
+      savePhases();
+      closeRoadmapEditor();
+      renderMini();
+      renderExpanded();
+    }
+
+    function submitRoadmapPhase(e) {
+      e.preventDefault();
+      const name = document.getElementById('rm-phase-name').value.trim();
+      const gates = document.getElementById('rm-phase-gates').value.trim();
+      const start = document.getElementById('rm-phase-start').value;
+      const end = document.getElementById('rm-phase-end').value;
+      if (!name) return;
+      const newPhase = { id: 'f_' + Date.now(), name, gates, start, end, progress: 0, crit: false, status: 'Terjadwal', tasks: [] };
+      PHASES.push(newPhase);
+      savePhases();
+      closeRoadmapEditor();
+      renderMini();
+      renderExpanded();
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeRoadmapEditor(); closeAddDeadlineModal(); closeExpanded(); closeCalExpanded(); closeDeadlineExpanded(); } });
     renderTopTeamBar();
     renderMini();
 
