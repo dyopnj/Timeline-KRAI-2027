@@ -58,12 +58,12 @@
     }
   </style>
 </head>
-<body class="min-h-screen m-0 p-3 md:p-5 flex flex-col items-center justify-center">
+<body class="min-h-screen lg:h-screen lg:overflow-hidden m-0 px-4 py-2.5 md:px-6 flex flex-col items-center justify-center">
 
   <!-- =========================================================
        TOP HEADER BAR — TIM & PROFIL PIC (PENANDA GANTT CHART)
        ========================================================= -->
-  <header class="w-full max-w-[1220px] mb-3.5 bento-card px-4 py-2.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+  <header class="w-full max-w-[1220px] mb-2.5 bento-card px-4 py-2 shadow-sm flex flex-wrap items-center justify-between gap-2 shrink-0">
     <div class="leading-tight">
       <div class="text-sm font-bold text-neutral-900">Divisi Programming</div>
       <div class="text-[11px] text-neutral-500">ABU Robocon 2027</div>
@@ -76,15 +76,15 @@
   <!-- =========================================================
        BENTO STAGE BOUNDING BOX (Outer boundary of ALL cards)
        ========================================================= -->
-  <div id="bento-stage" class="relative w-full max-w-[1220px] lg:h-[600px]">
+  <div id="bento-stage" class="relative w-full max-w-[1220px] lg:flex-1 lg:min-h-0 lg:max-h-[540px]">
 
     <!-- NORMAL BENTO GRID VIEW (Full 12 cols without Card 5 & 6) -->
-    <div id="bento-grid" class="flex flex-col gap-3.5 h-full">
+    <div id="bento-grid" class="flex flex-col gap-3 h-full">
 
         <!-- =======================================
              CARD 1: HERO WIDE CARD — GANTT PER FASE
              ======================================= -->
-        <article class="bento-card p-4 md:p-5 flex flex-col gap-3 shadow-sm">
+        <article class="bento-card px-4 py-3.5 md:px-5 md:py-4 flex flex-col gap-2.5 shadow-sm shrink-0">
           <!-- Card 1 Header + Top-Right Navigation Button -->
           <div class="flex flex-wrap items-center justify-between gap-3">
             <h1 class="text-xl md:text-2xl font-semibold tracking-tight text-neutral-900">Gantt Chart</h1>
@@ -132,11 +132,11 @@
               </div>
             </div>
 
-            <div class="inner-panel px-2.5 py-2 flex-1 flex flex-col justify-between gap-1">
-              <div class="grid grid-cols-7 text-center text-[10px] font-semibold text-neutral-400">
+            <div class="inner-panel px-2.5 py-2 flex-1 flex flex-col gap-1.5 min-h-0">
+              <div class="grid grid-cols-7 text-center text-[10px] font-semibold text-neutral-400 shrink-0">
                 <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
               </div>
-              <div id="cal-mini-grid" class="grid grid-cols-7 gap-y-0.5 text-center text-[11px]"></div>
+              <div id="cal-mini-grid" class="grid grid-cols-7 auto-rows-fr flex-1 items-center text-center text-[11px]"></div>
             </div>
 
             <div id="cal-mini-event" onclick="openCalExpanded()" class="px-2.5 py-1.5 rounded-xl bg-[#F7F7F8] hover:bg-neutral-100 cursor-pointer flex items-center justify-between gap-2 text-[11px] transition-colors">
@@ -447,7 +447,7 @@
   </div>
 
   <!-- Footer Copyright / Edit Info -->
-  <footer class="w-full max-w-[1220px] mt-4 text-center text-xs text-neutral-600">
+  <footer class="w-full max-w-[1220px] mt-2.5 text-center text-xs text-neutral-600 shrink-0">
     Kalo mau edit web ini, pull aja <a href="https://github.com/dyopnj/Timeline-KRAI-2027" target="_blank" rel="noopener noreferrer" class="underline text-blue-600 hover:text-blue-700 font-medium">github</a> nya
   </footer>
 
@@ -571,7 +571,7 @@
           <div onclick="openExpanded('${p.id}')" class="grid grid-cols-[190px_1fr] md:grid-cols-[245px_1fr] items-center gap-3 px-2.5 py-1.5 rounded-xl bg-white hover:bg-neutral-50 border border-neutral-200/70 hover:border-[#FF6B1A]/60 cursor-pointer transition-all group ${dimmed ? 'opacity-35' : ''}">
             <div class="flex items-center justify-between gap-2 min-w-0">
               <div class="text-xs font-semibold text-neutral-900 truncate group-hover:text-[#FF6B1A] transition-colors">${p.name}</div>
-              ${renderAvatarStack(phasePics, 'w-5 h-5 text-[9px]')}
+              ${renderAvatarStack(phasePics, 'w-6 h-6 text-[9px]')}
             </div>
             <div class="relative h-7 rounded-full diag-stripes overflow-hidden border border-neutral-200/60">
               <div class="gantt-bar absolute top-1 bottom-1 rounded-full flex items-center justify-between px-3 text-[11px] font-semibold text-white"
